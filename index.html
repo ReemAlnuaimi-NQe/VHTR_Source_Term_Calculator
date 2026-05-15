@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>VHTR Simplified Source-Term Calculator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0b1020;
+      color: white;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .container {
+      width: 100%;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 20px;
+      padding: 24px;
+      overflow-y: auto;
+      max-height: calc(100vh - 36px);
+    }
+
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 6px;
+      font-size: 2.25rem;
+      color: white;
+    }
+
+    .author {
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+
+    h2 {
+      color: #7dd3fc;
+      margin-top: 12px;
+      margin-bottom: 12px;
+      font-size: 1.22rem;
+    }
+
+    p {
+      color: #d1d5db;
+      line-height: 1.55;
+      font-size: 0.92rem;
+    }
+
+    ul {
+      color: #d1d5db;
+      line-height: 1.65;
+      padding-left: 22px;
+      font-size: 0.92rem;
+    }
+
+    .description-box {
+      background: #1e293b;
+      padding: 18px;
+      border-radius: 15px;
+      margin-top: 8px;
+    }
+
+    .pathway {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin: 14px 0 12px;
+    }
+
+    .path-box {
+      min-height: 92px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .path-box strong {
+      color: white;
+      font-size: 0.92rem;
+    }
+
+    .path-box span {
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      line-height: 1.3;
+    }
+
+    .path-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #7dd3fc;
+      color: #0f172a;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 3px;
+      font-size: 0.8rem;
+    }
+
+    .arrow {
+      color: #fbbf24;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .particle {
+      border-color: #ef4444;
+    }
+
+    .matrix {
+      border-color: #f97316;
+    }
+
+    .circuit {
+      border-color: #22c55e;
+    }
+
+    .building {
+      border-color: #60a5fa;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .control-box {
+      background: #1e293b;
+      padding: 14px;
+      border-radius: 14px;
+    }
+
+    .control-box.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: #0f172a;
+      color: white;
+      font-size: 0.95rem;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: #7dd3fc;
+    }
+
+    .value-row {
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: #94a3b8;
+      font-size: 0.8rem;
+    }
+
+    .selected-value {
+      color: #fbbf24;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .condition-comment {
+      margin-top: 16px;
+      background: #0f172a;
+      border-left: 4px solid #7dd3fc;
+      padding: 15px;
+      border-radius: 12px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      font-size: 0.9rem;
+    }
+
+    .condition-comment strong {
+      color: #fbbf24;
+    }
+
+    .references {
+      margin-top: 18px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 16px;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .references strong {
+      color: #fbbf24;
+    }
+
+    .references em {
+      color: #e2e8f0;
+    }
+
+    .footer {
+      margin-top: 14px;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+
+    .inventory-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .inventory-panel h2 {
+      margin-top: 0;
+    }
+
+    .inventory-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .inventory-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      font-size: 0.82rem;
+    }
+
+    .inventory-table th,
+    .inventory-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+    }
+
+    .inventory-table th {
+      color: #7dd3fc;
+      background: #111827;
+      font-weight: bold;
+    }
+
+    .inventory-table td {
+      color: #e5e7eb;
+    }
+
+    .inventory-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .basis-tag {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #fbbf24;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+
+
+    .release-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .release-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .release-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      font-size: 0.78rem;
+    }
+
+    .release-table th,
+    .release-table td {
+      padding: 8px 7px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .release-table th {
+      color: #7dd3fc;
+      background: #111827;
+      font-weight: bold;
+    }
+
+    .release-table td {
+      color: #e5e7eb;
+    }
+
+    .release-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mini-equation {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #111827;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .mini-equation strong {
+      color: #fbbf24;
+    }
+
+
+    .basis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+
+    .basis-card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 0.80rem;
+      line-height: 1.45;
+    }
+
+    .basis-card strong {
+      color: #fbbf24;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .basis-card.reference {
+      border-left: 4px solid #22c55e;
+    }
+
+    .basis-card.assumption {
+      border-left: 4px solid #f97316;
+    }
+
+    .basis-label {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.70rem;
+      font-weight: bold;
+      margin-top: 5px;
+    }
+
+    .ref-label {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+    }
+
+    .assumption-label {
+      background: rgba(249, 115, 22, 0.15);
+      color: #fdba74;
+    }
+
+    .results-title {
+      margin-top: 18px;
+      color: #fbbf24;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+
+    .matrix-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .matrix-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      font-size: 0.78rem;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+      padding: 8px 7px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .matrix-table th {
+      color: #7dd3fc;
+      background: #111827;
+      font-weight: bold;
+    }
+
+    .matrix-table td {
+      color: #e5e7eb;
+    }
+
+    .matrix-table tr:last-child td {
+      border-bottom: none;
+    }
+
+
+    .circuit-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .circuit-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .circuit-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 12px;
+      font-size: 0.78rem;
+    }
+
+    .circuit-table th,
+    .circuit-table td {
+      padding: 8px 7px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .circuit-table th {
+      color: #7dd3fc;
+      background: #111827;
+    }
+
+    .worker-dose {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(239,68,68,0.15);
+      color: #fca5a5;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+
+
+    .area-key {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .area-card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 0.80rem;
+      line-height: 1.45;
+    }
+
+    .area-card strong {
+      color: #fbbf24;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .area-card.matrix-area {
+      border-left: 4px solid #f97316;
+    }
+
+    .area-card.circuit-area {
+      border-left: 4px solid #22c55e;
+    }
+
+    .area-card.dose-area {
+      border-left: 4px solid #ef4444;
+    }
+
+
+    .building-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .building-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .building-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 12px;
+      font-size: 0.78rem;
+    }
+
+    .building-table th,
+    .building-table td {
+      padding: 8px 7px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .building-table th {
+      color: #7dd3fc;
+      background: #111827;
+    }
+
+    .public-dose {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(96,165,250,0.15);
+      color: #93c5fd;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+
+    .building-select-box {
+      margin-top: 12px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+    }
+
+
+    .system-summary-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .summary-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .flow-visual {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .flow-step {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 11px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .flow-step strong {
+      color: #fbbf24;
+      font-size: 0.86rem;
+    }
+
+    .flow-step span {
+      color: #e5e7eb;
+      font-size: 0.78rem;
+      line-height: 1.3;
+    }
+
+    .attenuation-bar {
+      height: 12px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .attenuation-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7dd3fc, #22c55e);
+      width: 10%;
+      border-radius: 999px;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      margin-top: 10px;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 8px 7px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .summary-table th {
+      color: #7dd3fc;
+      background: #111827;
+    }
+
+    .severity-low { color: #86efac; font-weight: bold; }
+    .severity-moderate { color: #fde68a; font-weight: bold; }
+    .severity-high { color: #fdba74; font-weight: bold; }
+    .severity-severe { color: #fca5a5; font-weight: bold; }
+
+
+    .insight-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .insight-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .stage-bars {
+      display: grid;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .stage-bar-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 145px;
+      gap: 10px;
+      align-items: center;
+      color: #e5e7eb;
+      font-size: 0.78rem;
+    }
+
+    .stage-bar-track {
+      height: 13px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stage-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7dd3fc, #22c55e);
+      border-radius: 999px;
+      width: 3%;
+    }
+
+    .insight-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      margin-top: 10px;
+    }
+
+    .insight-table th,
+    .insight-table td {
+      padding: 8px 7px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .insight-table th {
+      color: #7dd3fc;
+      background: #111827;
+    }
+
+    .temp-regime {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .temp-box {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 10px;
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      line-height: 1.35;
+    }
+
+    .temp-box.active {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(251,191,36,0.18);
+    }
+
+    .temp-box strong {
+      display: block;
+      color: #fbbf24;
+      margin-bottom: 5px;
+    }
+
+    .takeaway-box {
+      margin-top: 12px;
+      background: #111827;
+      border-left: 4px solid #7dd3fc;
+      border-radius: 13px;
+      padding: 13px;
+      color: #cbd5e1;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+
+    .methodology-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .methodology-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .methodology-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .methodology-card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 0.80rem;
+      line-height: 1.5;
+    }
+
+    .methodology-card strong {
+      color: #fbbf24;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .methodology-card.reference-grounded {
+      border-left: 4px solid #22c55e;
+    }
+
+    .methodology-card.simplified {
+      border-left: 4px solid #f97316;
+    }
+
+    .equation-list {
+      margin-top: 10px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 0.80rem;
+      line-height: 1.7;
+    }
+
+    .equation-list code {
+      color: #7dd3fc;
+      background: transparent;
+      font-family: Consolas, monospace;
+    }
+
+
+
+
+
+
+
+    @media(max-width:1100px) {
+      .stage-bar-row {
+        grid-template-columns: 1fr;
+      }
+
+      .temp-regime {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+    .methodology-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .methodology-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .methodology-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .methodology-card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 0.80rem;
+      line-height: 1.5;
+    }
+
+    .methodology-card strong {
+      color: #fbbf24;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .methodology-card.reference-grounded {
+      border-left: 4px solid #22c55e;
+    }
+
+    .methodology-card.simplified {
+      border-left: 4px solid #f97316;
+    }
+
+    .equation-list {
+      margin-top: 10px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 0.80rem;
+      line-height: 1.7;
+    }
+
+    .equation-list code {
+      color: #7dd3fc;
+      background: transparent;
+      font-family: Consolas, monospace;
+    }
+
+
+    .barrier-figure-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .barrier-figure-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .barrier-svg-wrap {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .barrier-svg text {
+      font-family: Arial, sans-serif;
+    }
+
+    .figure-caption {
+      margin-top: 10px;
+      color: #94a3b8;
+      font-size: 0.80rem;
+      line-height: 1.5;
+    }
+
+    @media(max-width:1100px) {
+      .flow-visual {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+    .insight-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .insight-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .stage-bars {
+      display: grid;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .stage-bar-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 145px;
+      gap: 10px;
+      align-items: center;
+      color: #e5e7eb;
+      font-size: 0.78rem;
+    }
+
+    .stage-bar-track {
+      height: 13px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stage-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7dd3fc, #22c55e);
+      border-radius: 999px;
+      width: 3%;
+    }
+
+    .insight-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      margin-top: 10px;
+    }
+
+    .insight-table th,
+    .insight-table td {
+      padding: 8px 7px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .insight-table th {
+      color: #7dd3fc;
+      background: #111827;
+    }
+
+    .temp-regime {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .temp-box {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 10px;
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      line-height: 1.35;
+    }
+
+    .temp-box.active {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(251,191,36,0.18);
+    }
+
+    .temp-box strong {
+      display: block;
+      color: #fbbf24;
+      margin-bottom: 5px;
+    }
+
+    .takeaway-box {
+      margin-top: 12px;
+      background: #111827;
+      border-left: 4px solid #7dd3fc;
+      border-radius: 13px;
+      padding: 13px;
+      color: #cbd5e1;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+
+    .methodology-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .methodology-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .methodology-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .methodology-card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 0.80rem;
+      line-height: 1.5;
+    }
+
+    .methodology-card strong {
+      color: #fbbf24;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .methodology-card.reference-grounded {
+      border-left: 4px solid #22c55e;
+    }
+
+    .methodology-card.simplified {
+      border-left: 4px solid #f97316;
+    }
+
+    .equation-list {
+      margin-top: 10px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 0.80rem;
+      line-height: 1.7;
+    }
+
+    .equation-list code {
+      color: #7dd3fc;
+      background: transparent;
+      font-family: Consolas, monospace;
+    }
+
+
+    .barrier-figure-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .barrier-figure-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .barrier-svg-wrap {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .barrier-svg text {
+      font-family: Arial, sans-serif;
+    }
+
+    .figure-caption {
+      margin-top: 10px;
+      color: #94a3b8;
+      font-size: 0.80rem;
+      line-height: 1.5;
+    }
+
+    @media(max-width:1100px) {
+      .stage-bar-row {
+        grid-template-columns: 1fr;
+      }
+
+      .temp-regime {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+    .methodology-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .methodology-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .methodology-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .methodology-card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 0.80rem;
+      line-height: 1.5;
+    }
+
+    .methodology-card strong {
+      color: #fbbf24;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .methodology-card.reference-grounded {
+      border-left: 4px solid #22c55e;
+    }
+
+    .methodology-card.simplified {
+      border-left: 4px solid #f97316;
+    }
+
+    .equation-list {
+      margin-top: 10px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 0.80rem;
+      line-height: 1.7;
+    }
+
+    .equation-list code {
+      color: #7dd3fc;
+      background: transparent;
+      font-family: Consolas, monospace;
+    }
+
+
+    .barrier-figure-panel {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .barrier-figure-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .barrier-svg-wrap {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .barrier-svg text {
+      font-family: Arial, sans-serif;
+    }
+
+    .figure-caption {
+      margin-top: 10px;
+      color: #94a3b8;
+      font-size: 0.80rem;
+      line-height: 1.5;
+    }
+
+    @media(max-width:1100px) {
+      .container {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .pathway {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        transform: rotate(90deg);
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =========================================================
+  REFERENCES AND TECHNICAL BASIS
+
+  This educational VHTR source-term calculator is based on
+  simplified interpretations of:
+
+  [1] Stempien, J. D., Cai, L., & Demkowicz, P. A. (2023).
+      AGR TRISO Fuel Fission Product Release Data Summary.
+      Idaho National Laboratory (INL/RPT-23-74651).
+
+  [2] Idaho National Laboratory. (2010).
+      HTGR Mechanistic Source Terms White Paper.
+      INL/EXT-10-17997.
+
+  [3] Albright, L., Wagner, K., & Beeny, B. (2024).
+      MELCOR Accident Progression and Source Term Demonstration
+      Calculations for a High Temperature Gas Reactor Fuel Cycle.
+      Sandia National Laboratories (SAND2024-07779 Rev. 3).
+
+  This calculator is educational only and is not licensing-grade.
+  ========================================================= -->
+
+  <div class="container">
+
+    <!-- LEFT PANEL -->
+    <div class="panel left-panel">
+
+      <h1>VHTR Simplified Source-Term Calculator</h1>
+
+      <div class="author">
+        Developed by: Reem Alnuaimi <br>
+        NQE599 – Advanced Nuclear Fuels
+      </div>
+
+      <div class="description-box">
+        <h2>About the VHTR</h2>
+
+        <p>
+          The Very High Temperature Reactor (VHTR) is an advanced Generation IV reactor concept
+          that uses TRISO-coated particle fuel, graphite moderation, and helium coolant. Its safety
+          case relies strongly on passive heat removal and radionuclide retention at the fuel-particle level.
+        </p>
+
+        <p>
+          In modular VHTR accident analysis, the fuel temperature rise is slow because of graphite thermal
+          inertia and heat removal by conduction and radiation toward the reactor cavity cooling system.
+          The common accident design target is to keep peak fuel temperature near or below 1600°C.
+        </p>
+
+        <h2>Source-Term Pathway</h2>
+
+        <div class="pathway">
+          <div class="path-box particle">
+            <div class="path-number">1</div>
+            <strong>Particle</strong>
+            <span>TRISO fuel particle</span>
+          </div>
+
+          <div class="arrow">→</div>
+
+          <div class="path-box matrix">
+            <div class="path-number">2</div>
+            <strong>Matrix</strong>
+            <span>Graphite compact</span>
+          </div>
+
+          <div class="arrow">→</div>
+
+          <div class="path-box circuit">
+            <div class="path-number">3</div>
+            <strong>Primary Circuit</strong>
+            <span>Helium coolant loop</span>
+          </div>
+
+          <div class="arrow">→</div>
+
+          <div class="path-box building">
+            <div class="path-number">4</div>
+            <strong>Building</strong>
+            <span>Final plant barrier</span>
+          </div>
+        </div>
+
+        <p>
+          In this calculator, radionuclide release begins at the TRISO particle level, then passes through
+          the graphite matrix, the primary helium circuit, and finally the reactor building before becoming
+          an environmental source term.
+        </p>
+
+        <p>
+          The radionuclide inventory is controlled mainly by fuel loading, enrichment, burnup, and
+          irradiation time. The release fraction is then controlled by the selected condition, temperature,
+          TRISO performance, and downstream retention barriers.
+        </p>
+      </div>
+
+      <div class="references">
+        <strong>Technical Basis and References</strong><br><br>
+
+        <strong>[1] AGR TRISO Fuel Fission Product Release Data Summary</strong><br>
+        Stempien, J. D., Cai, L., & Demkowicz, P. A. (2023).<br>
+        Idaho National Laboratory (INL/RPT-23-74651).<br><br>
+        Used in this calculator for:<br>
+        • Temperature-dependent radionuclide release behavior<br>
+        • Cs-134, Ag-110m, Sr-90, Eu-154, and Kr-85 release trends<br>
+        • AGR-1 and AGR-2 safety-test observations<br>
+        • TRISO and SiC failure statistics<br>
+        • Release behavior between 1600–1800°C<br><br>
+
+        <strong>[2] HTGR Mechanistic Source Terms White Paper</strong><br>
+        Idaho National Laboratory (2010).<br>
+        INL/EXT-10-17997.<br><br>
+        Used in this calculator for:<br>
+        • Mechanistic source-term methodology<br>
+        • Particle → Matrix → Circuit → Building transport pathway<br>
+        • Functional containment philosophy<br>
+        • Multiple radionuclide retention barriers<br>
+        • HTGR/VHTR source-term framework<br><br>
+
+        <strong>[3] MELCOR Accident Progression and Source Term Demonstration Calculations for a HTGR Fuel Cycle</strong><br>
+        Albright, L., Wagner, K., & Beeny, B. (2024).<br>
+        Sandia National Laboratories (SAND2024-07779 Rev. 3).<br><br>
+        Used in this calculator for:<br>
+        • HTGR radionuclide transport modeling philosophy<br>
+        • Building filtration and release assumptions<br>
+        • Source-term transport sequence<br>
+        • Accident progression concepts<br>
+        • Simplified transport and deposition assumptions<br><br>
+
+        <strong>Disclaimer:</strong><br>
+        This calculator is intended only for educational and demonstration purposes.
+        The calculations are simplified approximations and do not represent licensing-grade reactor safety analysis.
+      </div>
+
+      <div class="methodology-panel">
+        <h2>Modeling Basis and Calculation Methodology</h2>
+
+        <div class="methodology-note">
+          This section explains how the calculator uses the uploaded references. The physical mechanisms,
+          source-term pathway, and nuclide behavior are based on the AGR/TRISO, INL mechanistic source-term,
+          and SNL/MELCOR HTGR literature. The numerical coefficients are simplified educational values used
+          to make the pathway interactive and transparent.
+        </div>
+
+        <div class="methodology-grid">
+          <div class="methodology-card reference-grounded">
+            <strong>Reference-grounded behavior</strong>
+            TRISO fuel is the principal release barrier; the source term is built from particle → matrix → circuit → building;
+            Cs release is strongly linked to SiC integrity; Kr is mainly failure-controlled; Ag and Cs plate-out
+            in the primary circuit can affect worker/maintenance dose; and reactor-building release is the final
+            public-dose-relevant barrier.
+          </div>
+
+          <div class="methodology-card simplified">
+            <strong>Simplified calculation values</strong>
+            Inventory is estimated using a depletion proxy instead of SCALE/ORIGEN output. Release, matrix,
+            circuit, and building fractions are simplified coefficients selected for educational visualization.
+            They are not licensing-grade fitted correlations.
+          </div>
+        </div>
+
+        <div class="equation-list">
+          <strong style="color:#fbbf24;">Implemented calculation chain:</strong><br>
+          <code>Inventory ≈ f(fuel loading, enrichment, burnup, irradiation time)</code><br>
+          <code>Fuel release = intact-particle release + failed-particle release</code><br>
+          <code>After matrix = fuel release × matrix escape fraction</code><br>
+          <code>After circuit = after matrix × circuit escape fraction</code><br>
+          <code>Environmental release = after circuit × building release fraction</code>
+        </div>
+      </div>
+
+      <div class="footer">
+        Educational model only — values should be replaced with fully documented data tables in later versions.
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="panel">
+
+      <h2>Operating / Accident Conditions</h2>
+
+      <div class="controls">
+
+        <div class="control-box full">
+          <label for="condition">Reactor Condition</label>
+          <select id="condition">
+            <option value="normal">Normal Operation</option>
+            <option value="plofc">PLOFC – Pressurized Loss of Forced Cooling</option>
+            <option value="dlofc">DLOFC – Depressurized Loss of Forced Cooling</option>
+            <option value="air">Air Ingress Accident</option>
+            <option value="water">Water Ingress Accident</option>
+          </select>
+        </div>
+
+        <div class="control-box full">
+          <label for="buildingDesign">Reactor Building Design</label>
+          <select id="buildingDesign">
+            <option value="sealed_no_vent">Sealed confinement / no venting</option>
+            <option value="filtered_confinement">Filtered confinement / leakage only</option>
+            <option value="filtered_vented">Filtered vented confinement</option>
+            <option value="simple_vented">Simple vented building</option>
+            <option value="unfiltered_leakage">Unfiltered leakage / conservative case</option>
+          </select>
+          <div class="value-row">
+            <span>Final barrier before environmental release</span>
+            <span class="selected-value" id="buildingDesignValue">Sealed confinement / no venting</span>
+          </div>
+        </div>
+
+        <div class="control-box">
+          <label for="loading">Fuel Loading</label>
+          <input id="loading" type="range" min="1000" max="20000" value="8000" step="100">
+          <div class="value-row">
+            <span>Range: 1,000–20,000 kg HM</span>
+            <span class="selected-value" id="loadingValue">8000 kg HM</span>
+          </div>
+        </div>
+
+        <div class="control-box">
+          <label for="enrichment">U-235 Enrichment</label>
+          <input id="enrichment" type="range" min="5" max="20" value="15" step="0.1">
+          <div class="value-row">
+            <span>Range: 5–20%</span>
+            <span class="selected-value" id="enrichmentValue">15.0%</span>
+          </div>
+        </div>
+
+        <div class="control-box">
+          <label for="burnup">Burnup</label>
+          <input id="burnup" type="range" min="20" max="200" value="120" step="1">
+          <div class="value-row">
+            <span>Range: 20–200 GWd/tHM</span>
+            <span class="selected-value" id="burnupValue">120 GWd/tHM</span>
+          </div>
+        </div>
+
+        <div class="control-box">
+          <label for="time">Irradiation Time</label>
+          <input id="time" type="range" min="30" max="2000" value="1000" step="10">
+          <div class="value-row">
+            <span>Range: 30–2000 days</span>
+            <span class="selected-value" id="timeValue">1000 days</span>
+          </div>
+        </div>
+
+        <div class="control-box full">
+          <label for="temperature">Peak Fuel Temperature</label>
+          <input id="temperature" type="range" min="800" max="2000" value="1600" step="10">
+          <div class="value-row">
+            <span id="temperatureBasis">Auto-set by selected condition</span>
+            <span class="selected-value" id="temperatureValue">1600°C</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="condition-comment" id="conditionComment">
+        <!-- JavaScript inserts condition explanation here -->
+      </div>
+
+      <div class="inventory-panel">
+        <h2>Estimated Key Radionuclide Inventory</h2>
+
+        <div class="inventory-note">
+          This first calculation estimates the in-fuel inventory using a simplified depletion proxy.
+          Real HTGR inventory calculations are normally generated using reactor-physics/depletion tools
+          such as SCALE/ORIGEN. Here, inventory scales with fuel loading, burnup, irradiation time,
+          half-life, and approximate production factors for each nuclide.
+        </div>
+
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>Nuclide</th>
+              <th>Inventory Activity</th>
+              <th>Main Importance</th>
+              <th>Basis</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryRows">
+            <!-- JavaScript inserts inventory results here -->
+          </tbody>
+        </table>
+
+        <div class="inventory-note" id="inventorySummary" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="release-panel">
+        <h2>TRISO Particle Release</h2>
+
+        <div class="release-note">
+          This step separates release from <strong>intact particles</strong> and
+          <strong>failed particles</strong>. Intact-particle release represents diffusion or transport
+          through coatings without structural failure. Failed-particle release represents radionuclide
+          escape from particles with failed SiC/TRISO barriers.
+        </div>
+
+        <div class="mini-equation">
+          <strong>Calculation:</strong><br>
+          Intact release = Inventory × intact-particle release fraction<br>
+          Failed release = Inventory × failed-particle fraction × exposed-kernel release fraction<br>
+          Total fuel release = Intact release + Failed-particle release
+        </div>
+
+        <div class="mini-equation">
+          <strong>Reference use in this section:</strong><br>
+          AGR/INL/SNL references define the particle-level release behavior; the displayed coefficients
+          are simplified educational values explained in the methodology section.
+        </div>
+
+        <div class="results-title">Calculated Release Results</div>
+
+        <table class="release-table">
+          <thead>
+            <tr>
+              <th>Nuclide</th>
+              <th>Intact Release</th>
+              <th>Failed Release</th>
+              <th>Total Fuel Release</th>
+              <th>Dominant Mechanism</th>
+            </tr>
+          </thead>
+          <tbody id="releaseRows">
+            <!-- JavaScript inserts release results here -->
+          </tbody>
+        </table>
+
+        <div class="release-note" id="releaseSummary" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="matrix-panel">
+        <h2>Graphite Matrix Retention</h2>
+
+        <div class="matrix-note">
+          This section represents the graphite compact / fuel matrix only. Its role is to delay or retain
+          radionuclides after they escape TRISO particles but before they enter the primary helium circuit.
+          The important mechanisms here are sorption on graphite, diffusion delay through the matrix, and
+          trapping inside pores.
+        </div>
+
+        <div class="mini-equation">
+          <strong>Matrix calculation:</strong><br>
+          Activity leaving matrix = Fuel release entering matrix × matrix escape fraction<br>
+          Activity retained in graphite = Fuel release entering matrix − Activity leaving matrix
+        </div>
+
+        <div class="area-key">
+          <div class="area-card matrix-area">
+            <strong>Relevant to matrix</strong>
+            Graphite sorption, diffusion delay, pore trapping, and retention before the coolant.
+          </div>
+          <div class="area-card">
+            <strong>Not included here</strong>
+            Primary-circuit plate-out and worker-dose effects are handled in the circuit section.
+          </div>
+        </div>
+
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Nuclide</th>
+              <th>Fuel Release Entering Matrix</th>
+              <th>Matrix Escape Fraction</th>
+              <th>Retained in Graphite</th>
+              <th>Activity Leaving Matrix</th>
+              <th>Matrix Retention Mechanism</th>
+            </tr>
+          </thead>
+          <tbody id="matrixRows">
+            <!-- JavaScript inserts matrix transport results here -->
+          </tbody>
+        </table>
+
+        <div class="matrix-note" id="matrixSummary" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="circuit-panel">
+        <h2>Primary Circuit Transport and Plate-Out</h2>
+
+        <div class="circuit-note">
+          This section represents only the primary helium circuit. After activity leaves the graphite matrix,
+          radionuclides may circulate in helium or deposit on colder surfaces. For Ag and Cs, plate-out on
+          heat exchangers and piping is especially important because it mainly affects maintenance and worker dose.
+        </div>
+
+        <div class="mini-equation">
+          <strong>Circuit calculation:</strong><br>
+          Activity remaining mobile after circuit = Activity leaving matrix × circuit escape fraction<br>
+          Plate-out on cold surfaces = Activity leaving matrix − Activity remaining mobile
+        </div>
+
+        <div class="basis-grid">
+          <div class="basis-card reference">
+            <strong>HTGR plate-out behavior</strong>
+            Ag and Cs are treated as important plate-out radionuclides in HTGR systems.
+            Metallic and condensable species deposit on colder primary-circuit surfaces,
+            especially heat exchangers and piping.
+            <br><span class="basis-label ref-label">reference-grounded HTGR behavior</span>
+          </div>
+
+          <div class="basis-card assumption">
+            <strong>Worker-dose interpretation</strong>
+            Plate-out mainly contributes to maintenance and worker exposure inside the plant,
+            rather than directly increasing public environmental dose.
+            Noble gases are treated as weakly depositing and remain more mobile in helium.
+            <br><span class="worker-dose">worker dose relevant</span>
+          </div>
+        </div>
+
+        <table class="circuit-table">
+          <thead>
+            <tr>
+              <th>Nuclide</th>
+              <th>Activity Entering Circuit</th>
+              <th>Circuit Escape Fraction</th>
+              <th>Plate-Out on Cold Surfaces</th>
+              <th>Activity Remaining Mobile</th>
+              <th>Circuit-Specific Behavior</th>
+              <th>Worker-Dose Relevance</th>
+            </tr>
+          </thead>
+          <tbody id="circuitRows">
+            <!-- JavaScript inserts circuit transport results here -->
+          </tbody>
+        </table>
+
+        <div class="circuit-note" id="circuitSummary" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="building-panel">
+        <h2>Reactor Building: Final Barrier</h2>
+
+        <div class="building-note">
+          This section represents the final barrier before environmental release. Unlike the primary circuit,
+          which mainly affects plate-out and worker exposure, the reactor building controls leakage,
+          filtration, delay, and public-dose-relevant environmental release.
+        </div>
+
+        <div class="mini-equation">
+          <strong>Building calculation:</strong><br>
+          Environmental release = Activity remaining mobile after circuit × building release fraction<br>
+          Retained/filtered in building = Activity remaining mobile after circuit − Environmental release
+        </div>
+
+        <div class="area-key">
+          <div class="area-card circuit-area">
+            <strong>Final confinement role</strong>
+            The building is treated as the last transport barrier. The user can compare
+            no-venting sealed confinement, filtered confinement, filtered venting,
+            simple venting, and conservative unfiltered leakage.
+          </div>
+          <div class="area-card dose-area">
+            <strong>Public-dose relevance</strong>
+            This stage is the first point where the source term is interpreted as release
+            to the environment and potential off-site public dose.
+          </div>
+        </div>
+
+        <table class="building-table">
+          <thead>
+            <tr>
+              <th>Nuclide</th>
+              <th>Activity Entering Building</th>
+              <th>Building Release Fraction</th>
+              <th>Retained / Filtered</th>
+              <th>Environmental Release</th>
+              <th>Public-Dose Relevance</th>
+            </tr>
+          </thead>
+          <tbody id="buildingRows">
+            <!-- JavaScript inserts building release results here -->
+          </tbody>
+        </table>
+
+        <div class="building-note" id="buildingSummary" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="system-summary-panel">
+        <h2>Final Mechanistic Source-Term Summary</h2>
+
+        <div class="summary-note">
+          This summary combines all stages into one pathway. It shows how activity is reduced from
+          fuel inventory to environmental release and identifies the dominant barrier and dose pathway.
+        </div>
+
+        <div class="flow-visual">
+          <div class="flow-step">
+            <strong>1. Inventory</strong>
+            <span id="flowInventory">—</span>
+          </div>
+          <div class="flow-step">
+            <strong>2. Fuel Release</strong>
+            <span id="flowFuel">—</span>
+          </div>
+          <div class="flow-step">
+            <strong>3. After Matrix</strong>
+            <span id="flowMatrix">—</span>
+          </div>
+          <div class="flow-step">
+            <strong>4. After Circuit</strong>
+            <span id="flowCircuit">—</span>
+          </div>
+          <div class="flow-step">
+            <strong>5. Environment</strong>
+            <span id="flowEnvironment">—</span>
+          </div>
+        </div>
+
+        <div class="summary-note" id="indicatorLabel" style="margin-top:10px; margin-bottom:6px;">
+          Environmental release indicator
+        </div>
+
+        <div class="attenuation-bar">
+          <div class="attenuation-fill" id="overallAttenuationBar"></div>
+        </div>
+
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Summary Item</th>
+              <th>Current Result</th>
+              <th>Interpretation</th>
+            </tr>
+          </thead>
+          <tbody id="summaryRows">
+          </tbody>
+        </table>
+
+        <div class="summary-note" id="finalSummaryText" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="insight-panel">
+        <h2>Dynamic Barrier Attenuation Plot</h2>
+
+        <div class="insight-note">
+          This plot compares the relative activity remaining at each mechanistic source-term stage.
+          A logarithmic scale is used because the reduction from inventory to environmental release
+          can span many orders of magnitude.
+        </div>
+
+        <div class="stage-bars" id="stageBars">
+          <!-- JavaScript inserts stage bars here -->
+        </div>
+      </div>
+
+      <div class="insight-panel">
+        <h2>Temperature Regime and Fuel-Performance Warning</h2>
+
+        <div class="insight-note">
+          The selected condition automatically sets the peak fuel temperature. This panel interprets
+          the temperature region relative to typical VHTR/TRISO accident-performance discussion.
+        </div>
+
+        <div class="temp-regime" id="temperatureRegime">
+          <!-- JavaScript inserts temperature boxes here -->
+        </div>
+      </div>
+
+      <div class="insight-panel">
+        <h2>Nuclide-Specific Dominant Barrier and Dose Pathway</h2>
+
+        <table class="insight-table">
+          <thead>
+            <tr>
+              <th>Nuclide</th>
+              <th>Dominant Barrier</th>
+              <th>Main Reason</th>
+              <th>Dose Pathway</th>
+            </tr>
+          </thead>
+          <tbody id="dominantBarrierRows">
+            <!-- JavaScript inserts dominant-barrier results here -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="insight-panel">
+        <h2>Auto-Generated Safety Interpretation</h2>
+
+        <div class="takeaway-box" id="autoTakeaway">
+          <!-- JavaScript inserts final interpretation here -->
+        </div>
+      </div>
+
+
+    </div>
+
+  </div>
+
+  <script>
+    const buildingDesignData = {
+      sealed_no_vent: {
+        label: "Sealed confinement / no venting",
+        releaseFraction: 0.005,
+        description: "very low environmental release; leakage-only final barrier",
+        focus: "leak-tightness, internal deposition, and decay before leakage"
+      },
+      filtered_confinement: {
+        label: "Filtered confinement / leakage only",
+        releaseFraction: 0.02,
+        description: "low release; leakage is credited with filtration/retention",
+        focus: "building filtration, deposition, and delayed leakage"
+      },
+      filtered_vented: {
+        label: "Filtered vented confinement",
+        releaseFraction: 0.05,
+        description: "controlled release through filtration/venting",
+        focus: "filtered vent path and controlled building release"
+      },
+      simple_vented: {
+        label: "Simple vented building",
+        releaseFraction: 0.20,
+        description: "higher release; limited final retention",
+        focus: "venting with limited filtration credit"
+      },
+      unfiltered_leakage: {
+        label: "Unfiltered leakage / conservative case",
+        releaseFraction: 0.50,
+        description: "conservative high-release case with minimal final-barrier credit",
+        focus: "bounding sensitivity case for weak final-barrier performance"
+      }
+    };
+
+    const conditionSeverityData = {
+      normal: { label: "Low", className: "severity-low" },
+      plofc: { label: "Moderate", className: "severity-moderate" },
+      dlofc: { label: "High", className: "severity-high" },
+      air: { label: "Severe oxidation concern", className: "severity-severe" },
+      water: { label: "Severe chemical-ingress concern", className: "severity-severe" }
+    };
+
+    const conditionTemperatureDefaults = {
+      normal: 1000,
+      plofc: 1400,
+      dlofc: 1600,
+      air: 1700,
+      water: 1450
+    };
+
+    const conditionComments = {
+      normal: "<strong>Normal Operation:</strong> The peak fuel temperature is automatically set to a representative normal-operation value. Source terms are mainly controlled by manufacturing defects, tramp uranium, circulating coolant activity, and nuclide-specific transport such as Ag-110m migration through intact SiC.",
+
+      plofc: "<strong>PLOFC:</strong> The peak fuel temperature is automatically increased because forced helium circulation is lost, but the primary system remains pressurized. Natural circulation may still provide partial heat removal, so the default temperature is lower than DLOFC.",
+
+      dlofc: "<strong>DLOFC:</strong> The peak fuel temperature is automatically set near the common VHTR accident design target. DLOFC is commonly treated as the bounding thermal transient because depressurization and loss of forced cooling can produce the highest peak fuel temperatures.",
+
+      air: "<strong>Air Ingress:</strong> The peak fuel temperature is automatically set above the nominal DLOFC target to represent a conservative oxidation-assisted accident condition. Air ingress mainly introduces graphite and outer-pyrocarbon oxidation concerns.",
+
+      water: "<strong>Water Ingress:</strong> The peak fuel temperature is automatically set to a moderate accident value. Water or steam ingress can react with graphite and exposed fuel material, so chemical effects may increase release even if temperature is not the highest."
+    };
+
+    /*
+      Simplified inventory model:
+      Real HTGR inventory calculations should be generated by depletion tools such as SCALE/ORIGEN.
+      This educational model uses burnup, heavy-metal loading, irradiation time, and approximate
+      production factors only to produce order-of-magnitude inventories for source-term learning.
+    */
+
+    const nuclideInventoryData = [
+      {
+        name: "I-131",
+        halfLifeDays: 8.02,
+        productionFactor: 2.9e-2,
+        importance: "Dominant short-term thyroid dose contributor",
+        basis: "Fission product; simplified depletion proxy",
+        intactBase: 1e-7,
+        intactSensitivity: "low",
+        failedKernelRelease: 0.80,
+        mechanism: "volatile release from failed particles",
+        matrixEscape: 0.60,
+        matrixBehavior: "Moderate-high escape; volatile iodine is less strongly retained than metallic FPs.",
+        circuitEscape: 0.75,
+        circuitBehavior: "Moderately mobile volatile species in helium.",
+        doseRelevance: "public + worker",
+        publicDoseRelevance: "thyroid dose concern; short-lived volatile release"
+      },
+      {
+        name: "Cs-137",
+        halfLifeDays: 30.17 * 365.25,
+        productionFactor: 6.2e-2,
+        importance: "Long-lived dose and contamination contributor",
+        basis: "Fission product; simplified depletion proxy",
+        intactBase: 1e-6,
+        intactSensitivity: "high",
+        failedKernelRelease: 0.60,
+        mechanism: "temperature-sensitive Cs transport",
+        matrixEscape: 0.30,
+        matrixBehavior: "Moderate graphite retention by sorption and deposition.",
+        circuitEscape: 0.35,
+        circuitBehavior: "Cs plate-out on piping and heat exchangers.",
+        doseRelevance: "maintenance / worker dose",
+        publicDoseRelevance: "long-term contamination and gamma dose concern if released"
+      },
+      {
+        name: "Cs-134",
+        halfLifeDays: 2.06 * 365.25,
+        productionFactor: 6.0e-3,
+        importance: "Important gamma emitter; burnup-dependent",
+        basis: "Activation/buildup proxy",
+        intactBase: 1e-6,
+        intactSensitivity: "high",
+        failedKernelRelease: 0.60,
+        mechanism: "temperature-sensitive Cs transport",
+        matrixEscape: 0.30,
+        matrixBehavior: "Moderate graphite retention by sorption and deposition.",
+        circuitEscape: 0.35,
+        circuitBehavior: "Cs plate-out on piping and heat exchangers.",
+        doseRelevance: "maintenance / worker dose",
+        publicDoseRelevance: "long-term contamination and gamma dose concern if released"
+      },
+      {
+        name: "Sr-90",
+        halfLifeDays: 28.8 * 365.25,
+        productionFactor: 5.8e-2,
+        importance: "Long-lived bone-seeking radionuclide",
+        basis: "Fission product; simplified depletion proxy",
+        intactBase: 5e-7,
+        intactSensitivity: "medium",
+        failedKernelRelease: 0.20,
+        mechanism: "metallic FP retention; release at high T",
+        matrixEscape: 0.08,
+        matrixBehavior: "Strong graphite retention; Sr is treated as a low-mobility metallic FP.",
+        circuitEscape: 0.15,
+        circuitBehavior: "Strong deposition and low mobility in circuit.",
+        doseRelevance: "mostly retained",
+        publicDoseRelevance: "long-lived ingestion/bone-dose concern if released"
+      },
+      {
+        name: "Ag-110m",
+        halfLifeDays: 249.8,
+        productionFactor: 1.0e-5,
+        importance: "Primary-circuit plate-out and maintenance dose",
+        basis: "Activation/product proxy",
+        intactBase: 1e-3,
+        intactSensitivity: "medium",
+        failedKernelRelease: 0.20,
+        mechanism: "intact-SiC transport / plate-out concern",
+        matrixEscape: 0.25,
+        matrixBehavior: "Moderate matrix escape; Ag can migrate but also deposits/retains on graphite.",
+        circuitEscape: 0.20,
+        circuitBehavior: "Strong Ag plate-out on cold metallic surfaces.",
+        doseRelevance: "maintenance / worker dose",
+        publicDoseRelevance: "minor public-dose contributor; mainly worker-dose concern"
+      },
+      {
+        name: "Kr-85",
+        halfLifeDays: 10.76 * 365.25,
+        productionFactor: 3.0e-3,
+        importance: "Noble gas; coating-integrity indicator",
+        basis: "Fission gas proxy",
+        intactBase: 1e-8,
+        intactSensitivity: "failure",
+        failedKernelRelease: 0.95,
+        mechanism: "noble gas release controlled by coating failure",
+        matrixEscape: 0.95,
+        matrixBehavior: "Weak matrix retention; noble gases escape readily once released from fuel.",
+        circuitEscape: 0.98,
+        circuitBehavior: "Noble gas transport with minimal plate-out.",
+        doseRelevance: "public release pathway",
+        publicDoseRelevance: "mobile noble gas; weak retention and possible environmental release"
+      }
+    ];
+
+    const conditionFailureData = {
+      normal: {
+        baseFailureFraction: 1e-6,
+        multiplier: 1.0,
+        label: "very low normal-operation failed-particle fraction"
+      },
+      plofc: {
+        baseFailureFraction: 3e-6,
+        multiplier: 1.2,
+        label: "low failed-particle fraction; pressurized cooling path remains possible"
+      },
+      dlofc: {
+        baseFailureFraction: 1e-5,
+        multiplier: 1.8,
+        label: "bounding thermal accident; failure fraction increases with temperature"
+      },
+      air: {
+        baseFailureFraction: 5e-5,
+        multiplier: 3.0,
+        label: "conservative oxidation-assisted failure assumption"
+      },
+      water: {
+        baseFailureFraction: 2e-5,
+        multiplier: 2.2,
+        label: "conservative chemical-interaction failure assumption"
+      }
+    };
+
+    const condition = document.getElementById("condition");
+    const buildingDesign = document.getElementById("buildingDesign");
+    const loading = document.getElementById("loading");
+    const enrichment = document.getElementById("enrichment");
+    const burnup = document.getElementById("burnup");
+    const time = document.getElementById("time");
+    const temperature = document.getElementById("temperature");
+
+    function formatBq(value) {
+      if (!isFinite(value) || value <= 0) return "0 Bq";
+      const exponent = Math.floor(Math.log10(value));
+      const mantissa = value / Math.pow(10, exponent);
+      return `${mantissa.toFixed(2)} × 10<sup>${exponent}</sup> Bq`;
+    }
+
+    function formatFraction(value) {
+      if (!isFinite(value) || value <= 0) return "0";
+      if (value < 1e-3) return value.toExponential(2);
+      return value.toFixed(4);
+    }
+
+    function calculateInventoryForNuclide(nuclide, loadingKgHM, enrichmentPercent, burnupGWdPerTHM, irradiationDays) {
+      const massTHM = loadingKgHM / 1000.0;
+      const joulesPerGWd = 8.64e13;
+      const joulesPerFission = 3.204e-11;
+
+      const enrichmentReference = 15.0;
+      const enrichmentFactor = 0.85 + 0.15 * (enrichmentPercent / enrichmentReference);
+
+      const totalFissions =
+        burnupGWdPerTHM * massTHM * joulesPerGWd / joulesPerFission * enrichmentFactor;
+
+      const irradiationSeconds = irradiationDays * 24 * 3600;
+      const halfLifeSeconds = nuclide.halfLifeDays * 24 * 3600;
+      const lambda = Math.log(2) / halfLifeSeconds;
+
+      const productionRateAtomsPerSecond =
+        (nuclide.productionFactor * totalFissions) / irradiationSeconds;
+
+      const activityBq =
+        productionRateAtomsPerSecond * (1 - Math.exp(-lambda * irradiationSeconds));
+
+      return activityBq;
+    }
+
+    function temperatureMultiplier(tempC, sensitivity) {
+      /*
+        Educational release trend:
+        - Below 1600°C: strong TRISO retention is assumed.
+        - 1600–1800°C: release increases with temperature, especially for Cs and Ag.
+        - Above 1800°C: this simplified model becomes conservative.
+      */
+      if (sensitivity === "failure") {
+        return tempC < 1600 ? 1.0 : Math.exp((tempC - 1600) / 250);
+      }
+
+      if (sensitivity === "medium") {
+        return Math.exp((tempC - 1200) / 550);
+      }
+
+      if (sensitivity === "high") {
+        if (tempC <= 1600) return Math.exp((tempC - 1200) / 700);
+        return Math.exp(400 / 700) * Math.exp((tempC - 1600) / 140);
+      }
+
+      return Math.exp((tempC - 1200) / 900);
+    }
+
+    function conditionReleaseMultiplier(conditionKey) {
+      const factors = {
+        normal: 0.2,
+        plofc: 0.8,
+        dlofc: 1.0,
+        air: 1.4,
+        water: 1.3
+      };
+      return factors[conditionKey];
+    }
+
+    function calculateFailedParticleFraction(conditionKey, tempC) {
+      const data = conditionFailureData[conditionKey];
+      const thermalFactor = tempC <= 1600 ? 1.0 : Math.exp((tempC - 1600) / 180);
+      return Math.min(data.baseFailureFraction * data.multiplier * thermalFactor, 0.05);
+    }
+
+    function getDominantBarrier(nuclideName) {
+      if (nuclideName === "Kr-85") {
+        return {
+          barrier: "TRISO integrity",
+          reason: "Noble gases are weakly retained after coating failure, so the main control is whether the particle remains intact.",
+          dose: "Public release pathway if it reaches the building"
+        };
+      }
+
+      if (nuclideName === "Ag-110m") {
+        return {
+          barrier: "Primary circuit plate-out",
+          reason: "Ag can transport through intact SiC but tends to deposit on cooler primary-circuit surfaces.",
+          dose: "Worker / maintenance dose"
+        };
+      }
+
+      if (nuclideName === "Sr-90") {
+        return {
+          barrier: "Graphite matrix retention",
+          reason: "Sr is treated as a low-mobility metallic fission product with stronger graphite retention.",
+          dose: "Public dose only if it escapes multiple barriers"
+        };
+      }
+
+      if (nuclideName.includes("Cs")) {
+        return {
+          barrier: "TRISO SiC + primary circuit",
+          reason: "Cs release is strongly linked to SiC integrity, then plate-out can reduce transport in the circuit.",
+          dose: "Worker dose from plate-out; public dose if building release occurs"
+        };
+      }
+
+      if (nuclideName === "I-131") {
+        return {
+          barrier: "Building final confinement",
+          reason: "Iodine is volatile and dose-important, so final filtration/leakage strongly affects environmental release.",
+          dose: "Public thyroid-dose relevance"
+        };
+      }
+
+      return {
+        barrier: "Multiple barriers",
+        reason: "Controlled by combined fuel, matrix, circuit, and building retention.",
+        dose: "Mixed"
+      };
+    }
+
+    function getTemperatureRegime(tempC) {
+      if (tempC < 1200) {
+        return {
+          name: "Normal / strong-retention region",
+          severity: "Low",
+          text: "TRISO retention is expected to be strong; release is mainly from defects, contamination, or Ag transport."
+        };
+      }
+
+      if (tempC < 1600) {
+        return {
+          name: "Elevated-temperature region",
+          severity: "Moderate",
+          text: "Diffusion and transport become more important, but this is still below the common 1600°C design target."
+        };
+      }
+
+      if (tempC < 1800) {
+        return {
+          name: "Accident design / margin region",
+          severity: "High",
+          text: "This is near or above the common VHTR accident target; Cs and Ag transport become more important."
+        };
+      }
+
+      return {
+        name: "Severe degradation region",
+        severity: "Severe",
+        text: "Above ~1800°C, SiC degradation and thermally activated release become major concerns in this simplified model."
+      };
+    }
+
+    function calculateParticleRelease(nuclide, inventoryBq, conditionKey, tempC) {
+      const intactFraction = Math.min(
+        nuclide.intactBase *
+        temperatureMultiplier(tempC, nuclide.intactSensitivity) *
+        conditionReleaseMultiplier(conditionKey),
+        0.95
+      );
+
+      const failedParticleFraction = calculateFailedParticleFraction(conditionKey, tempC);
+      const failedReleaseFraction = failedParticleFraction * nuclide.failedKernelRelease;
+
+      const intactReleaseBq = inventoryBq * intactFraction;
+      const failedReleaseBq = inventoryBq * failedReleaseFraction;
+      const totalReleaseBq = intactReleaseBq + failedReleaseBq;
+
+      const dominant = intactReleaseBq >= failedReleaseBq
+        ? "Intact-particle transport"
+        : "Failed-particle release";
+
+      return {
+        intactFraction,
+        failedParticleFraction,
+        failedReleaseFraction,
+        intactReleaseBq,
+        failedReleaseBq,
+        totalReleaseBq,
+        dominant
+      };
+    }
+
+    function updateInventoryAndReleaseTables() {
+      const loadingKgHM = Number(loading.value);
+      const burnupValue = Number(burnup.value);
+      const irradiationDays = Number(time.value);
+      const enrichmentValue = Number(enrichment.value);
+      const tempC = Number(temperature.value);
+      const conditionKey = condition.value;
+
+      const inventoryRows = [];
+      const releaseRows = [];
+      const matrixRows = [];
+      const circuitRows = [];
+      const buildingRows = [];
+      const dominantRows = [];
+
+      let totalInventory = 0;
+      let totalFuelRelease = 0;
+      let totalAfterMatrix = 0;
+      let totalAfterCircuit = 0;
+      let totalEnvironmentalRelease = 0;
+
+      nuclideInventoryData.forEach(nuclide => {
+        const inventory = calculateInventoryForNuclide(
+          nuclide,
+          loadingKgHM,
+          enrichmentValue,
+          burnupValue,
+          irradiationDays
+        );
+
+        const release = calculateParticleRelease(
+          nuclide,
+          inventory,
+          conditionKey,
+          tempC
+        );
+
+        inventoryRows.push(`
+          <tr>
+            <td><strong>${nuclide.name}</strong></td>
+            <td>${formatBq(inventory)}</td>
+            <td>${nuclide.importance}</td>
+            <td><span class="basis-tag">${nuclide.basis}</span></td>
+          </tr>
+        `);
+
+        releaseRows.push(`
+          <tr>
+            <td><strong>${nuclide.name}</strong></td>
+            <td>
+              ${formatBq(release.intactReleaseBq)}<br>
+              <span class="basis-tag">f = ${formatFraction(release.intactFraction)}</span>
+            </td>
+            <td>
+              ${formatBq(release.failedReleaseBq)}<br>
+              <span class="basis-tag">Ffail = ${formatFraction(release.failedParticleFraction)}</span>
+            </td>
+            <td>
+              <strong>${formatBq(release.totalReleaseBq)}</strong>
+            </td>
+            <td>${release.dominant}<br><span style="color:#94a3b8;">${nuclide.mechanism}</span></td>
+
+          </tr>
+        `);
+
+        const activityAfterMatrix = release.totalReleaseBq * nuclide.matrixEscape;
+        const retainedInMatrix = release.totalReleaseBq - activityAfterMatrix;
+
+        const activityAfterCircuit = activityAfterMatrix * nuclide.circuitEscape;
+        const plateoutActivity = activityAfterMatrix - activityAfterCircuit;
+
+        const buildingData = buildingDesignData[buildingDesign.value];
+        const environmentalRelease = activityAfterCircuit * buildingData.releaseFraction;
+        const retainedInBuilding = activityAfterCircuit - environmentalRelease;
+
+        totalInventory += inventory;
+        totalFuelRelease += release.totalReleaseBq;
+        totalAfterMatrix += activityAfterMatrix;
+        totalAfterCircuit += activityAfterCircuit;
+        totalEnvironmentalRelease += environmentalRelease;
+
+        matrixRows.push(`
+          <tr>
+            <td><strong>${nuclide.name}</strong></td>
+            <td>${formatBq(release.totalReleaseBq)}</td>
+            <td>
+              <strong>${formatFraction(nuclide.matrixEscape)}</strong>
+            </td>
+            <td>${formatBq(retainedInMatrix)}</td>
+            <td><strong>${formatBq(activityAfterMatrix)}</strong></td>
+            <td>${nuclide.matrixBehavior}</td>
+
+          </tr>
+        `);
+
+        circuitRows.push(`
+          <tr>
+            <td><strong>${nuclide.name}</strong></td>
+            <td>${formatBq(activityAfterMatrix)}</td>
+            <td><strong>${formatFraction(nuclide.circuitEscape)}</strong></td>
+            <td>${formatBq(plateoutActivity)}</td>
+            <td><strong>${formatBq(activityAfterCircuit)}</strong></td>
+            <td>${nuclide.circuitBehavior}</td>
+            <td>
+              ${nuclide.doseRelevance}<br>
+              ${(nuclide.name.includes("Cs") || nuclide.name.includes("Ag")) ? '<span class="worker-dose">worker-dose important</span>' : '<span style="color:#94a3b8;">less plate-out concern</span>'}
+            </td>
+          </tr>
+        `);
+
+        buildingRows.push(`
+          <tr>
+            <td><strong>${nuclide.name}</strong></td>
+            <td>${formatBq(activityAfterCircuit)}</td>
+            <td>
+              <strong>${formatFraction(buildingData.releaseFraction)}</strong><br>
+              <span style="color:#94a3b8;">${buildingData.label}</span>
+            </td>
+            <td>${formatBq(retainedInBuilding)}</td>
+            <td><strong>${formatBq(environmentalRelease)}</strong></td>
+            <td>
+              ${nuclide.publicDoseRelevance}<br>
+              <span class="public-dose">public-dose stage</span>
+            </td>
+          </tr>
+        `);
+
+        const barrierInfo = getDominantBarrier(nuclide.name);
+        dominantRows.push(`
+          <tr>
+            <td><strong>${nuclide.name}</strong></td>
+            <td>${barrierInfo.barrier}</td>
+            <td>${barrierInfo.reason}</td>
+            <td>${barrierInfo.dose}</td>
+          </tr>
+        `);
+      });
+
+      document.getElementById("inventoryRows").innerHTML = inventoryRows.join("");
+      document.getElementById("releaseRows").innerHTML = releaseRows.join("");
+      document.getElementById("matrixRows").innerHTML = matrixRows.join("");
+      document.getElementById("circuitRows").innerHTML = circuitRows.join("");
+      document.getElementById("buildingRows").innerHTML = buildingRows.join("");
+      document.getElementById("dominantBarrierRows").innerHTML = dominantRows.join("");
+
+      const overallReleaseFraction = totalInventory > 0 ? totalEnvironmentalRelease / totalInventory : 0;
+      const attenuationPercent = totalFuelRelease > 0 ? (totalEnvironmentalRelease / totalFuelRelease) * 100 : 0;
+      const severity = conditionSeverityData[condition.value];
+
+      document.getElementById("flowInventory").innerHTML = formatBq(totalInventory);
+      document.getElementById("flowFuel").innerHTML = formatBq(totalFuelRelease);
+      document.getElementById("flowMatrix").innerHTML = formatBq(totalAfterMatrix);
+      document.getElementById("flowCircuit").innerHTML = formatBq(totalAfterCircuit);
+      document.getElementById("flowEnvironment").innerHTML = formatBq(totalEnvironmentalRelease);
+
+      /*
+        The environmental release fraction is usually extremely small.
+        A linear bar would stay visually near zero for most cases, so this indicator
+        uses logarithmic scaling from 1E-12 to 1E-2. This makes changes visible while
+        still preserving the interpretation that the final release is very small.
+      */
+      const minLog = -12;
+      const maxLog = -2;
+      const logRelease = overallReleaseFraction > 0 ? Math.log10(overallReleaseFraction) : minLog;
+      const normalizedLog = (Math.max(minLog, Math.min(maxLog, logRelease)) - minLog) / (maxLog - minLog);
+      const indicatorWidth = 3 + normalizedLog * 97;
+
+      document.getElementById("overallAttenuationBar").style.width = `${indicatorWidth}%`;
+
+      document.getElementById("indicatorLabel").innerHTML =
+        `<strong>Environmental release indicator:</strong> ${formatFraction(overallReleaseFraction)}
+        of the initial inventory reaches the environment. The bar uses logarithmic scaling so small
+        source-term changes remain visible.`;
+
+      document.getElementById("summaryRows").innerHTML = `
+        <tr>
+          <td><strong>Accident severity</strong></td>
+          <td><span class="${severity.className}">${severity.label}</span></td>
+          <td>Based on selected condition and automatically assigned peak fuel temperature.</td>
+        </tr>
+        <tr>
+          <td><strong>Total inventory</strong></td>
+          <td>${formatBq(totalInventory)}</td>
+          <td>Starting in-fuel radionuclide inventory from the simplified depletion proxy.</td>
+        </tr>
+        <tr>
+          <td><strong>Total fuel release</strong></td>
+          <td>${formatBq(totalFuelRelease)}</td>
+          <td>Activity released from intact and failed particles before matrix retention.</td>
+        </tr>
+        <tr>
+          <td><strong>Environmental release</strong></td>
+          <td>${formatBq(totalEnvironmentalRelease)}</td>
+          <td>Final source term after matrix, circuit, and building barriers.</td>
+        </tr>
+        <tr>
+          <td><strong>Overall release fraction</strong></td>
+          <td>${formatFraction(overallReleaseFraction)}</td>
+          <td>Environmental release divided by initial in-fuel inventory.</td>
+        </tr>
+      `;
+
+      const stageData = [
+        ["Inventory", totalInventory],
+        ["Fuel release", totalFuelRelease],
+        ["After matrix", totalAfterMatrix],
+        ["After circuit", totalAfterCircuit],
+        ["Environment", totalEnvironmentalRelease]
+      ];
+
+      const maxStage = Math.max(totalInventory, 1);
+      document.getElementById("stageBars").innerHTML = stageData.map(([label, value]) => {
+        const logMax = Math.log10(maxStage);
+        const logValue = value > 0 ? Math.log10(value) : 0;
+        const width = Math.max(2, Math.min(100, (logValue / logMax) * 100));
+        return `
+          <div class="stage-bar-row">
+            <strong>${label}</strong>
+            <div class="stage-bar-track">
+              <div class="stage-bar-fill" style="width:${width}%"></div>
+            </div>
+            <span>${formatBq(value)}</span>
+          </div>
+        `;
+      }).join("");
+
+      
+
+      
+
+      const tempRegime = getTemperatureRegime(Number(temperature.value));
+      const regimes = [
+        ["<1200°C", "Strong retention", "Normal or low-temperature behavior."],
+        ["1200–1600°C", "Elevated diffusion", "Transport increases but remains below the common design target."],
+        ["1600–1800°C", "Accident margin", "AGR-type safety-test region; release becomes more nuclide-specific."],
+        [">1800°C", "Severe degradation", "SiC degradation and thermally activated release concerns."]
+      ];
+
+      document.getElementById("temperatureRegime").innerHTML = regimes.map(([range, title, text]) => {
+        const active =
+          (range === "<1200°C" && Number(temperature.value) < 1200) ||
+          (range === "1200–1600°C" && Number(temperature.value) >= 1200 && Number(temperature.value) < 1600) ||
+          (range === "1600–1800°C" && Number(temperature.value) >= 1600 && Number(temperature.value) < 1800) ||
+          (range === ">1800°C" && Number(temperature.value) >= 1800);
+
+        return `
+          <div class="temp-box ${active ? "active" : ""}">
+            <strong>${range}: ${title}</strong>
+            ${text}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("autoTakeaway").innerHTML =
+        `<strong>Selected condition:</strong> ${condition.options[condition.selectedIndex].text}
+        gives a peak fuel temperature of <strong>${temperature.value}°C</strong>, corresponding to
+        <strong>${tempRegime.name}</strong> (${tempRegime.severity}). ${tempRegime.text}
+        For this case, the final environmental release is <strong>${formatBq(totalEnvironmentalRelease)}</strong>,
+        or <strong>${formatFraction(overallReleaseFraction)}</strong> of the initial inventory. Worker-dose concern
+        is mainly associated with Ag/Cs plate-out in the primary circuit, while public-dose concern is tied to the
+        final building release.`;
+
+      document.getElementById("inventorySummary").innerHTML =
+        `<strong>Inventory interpretation:</strong> The inventory is recalculated live using:
+        fuel loading = <strong>${loadingKgHM.toLocaleString()} kg HM</strong>,
+        enrichment = <strong>${enrichmentValue.toFixed(1)}%</strong>,
+        burnup = <strong>${burnupValue} GWd/tHM</strong>, and
+        irradiation time = <strong>${irradiationDays.toLocaleString()} days</strong>.
+        Higher loading and burnup increase total fissions. Irradiation time strongly affects
+        short-lived nuclides because they approach saturation.`;
+
+      const failureFraction = calculateFailedParticleFraction(conditionKey, tempC);
+      const failureBasis = conditionFailureData[conditionKey].label;
+
+      document.getElementById("releaseSummary").innerHTML =
+        `<strong>Particle-release interpretation:</strong> The selected condition gives an estimated
+        failed-particle fraction of <strong>${formatFraction(failureFraction)}</strong>
+        (${failureBasis}). The <strong>mechanistic distinction</strong> is reference-grounded:
+        Cs is strongly linked to SiC failure, Kr is mainly failure-controlled, and Ag-110m can transport
+        through intact SiC. The <strong>numerical fractions</strong> are simplified educational approximations; the calculation basis is summarized in the methodology section.`;
+
+      document.getElementById("matrixSummary").innerHTML =
+        `<strong>Matrix interpretation:</strong> This section is focused only on graphite retention before coolant
+        transport. Noble gases such as Kr-85 are assigned high matrix escape because they are weakly retained in
+        graphite. Metallic fission products such as Sr-90 are assigned low matrix escape because graphite can retain
+        them by sorption, diffusion delay, and trapping. Plate-out and worker-dose effects are intentionally handled
+        separately in the primary-circuit section.`;
+
+      document.getElementById("circuitSummary").innerHTML =
+        `<strong>Primary-circuit interpretation:</strong> This section is focused on plate-out and mobility in the
+        helium circuit. Ag-110m and cesium are emphasized because deposition on heat exchangers, piping, and other
+        cooler surfaces can increase maintenance and worker exposure. This is different from public dose: plate-out
+        often keeps activity inside the plant rather than releasing it directly to the environment. Noble gases such
+        as Kr-85 remain more mobile and therefore have high circuit escape fractions.`;
+
+      const selectedBuilding = buildingDesignData[buildingDesign.value];
+      document.getElementById("buildingDesignValue").textContent = selectedBuilding.label;
+
+      document.getElementById("buildingSummary").innerHTML =
+        `<strong>Building interpretation:</strong> The selected building option is
+        <strong>${selectedBuilding.label}</strong>, with a simplified building release fraction of
+        <strong>${formatFraction(selectedBuilding.releaseFraction)}</strong>. This represents
+        <strong>${selectedBuilding.description}</strong>. The physical focus is
+        <strong>${selectedBuilding.focus}</strong>. This section is the public-dose-relevant final step of the
+        simplified source-term chain.`;
+
+      document.getElementById("finalSummaryText").innerHTML =
+        `<strong>Overall interpretation:</strong> The app now follows the complete simplified VHTR source-term chain:
+        inventory generation, TRISO particle release, graphite matrix retention, primary-circuit plate-out, and
+        final building release. Worker-dose relevance is mainly associated with circuit plate-out, especially Ag and Cs,
+        while public-dose relevance is associated with the final environmental release from the building.`;
+    }
+
+
+    function updateValues() {
+      document.getElementById("loadingValue").textContent =
+        `${Number(loading.value).toLocaleString()} kg HM`;
+
+      document.getElementById("enrichmentValue").textContent =
+        `${Number(enrichment.value).toFixed(1)}%`;
+
+      document.getElementById("burnupValue").textContent =
+        `${burnup.value} GWd/tHM`;
+
+      document.getElementById("timeValue").textContent =
+        `${Number(time.value).toLocaleString()} days`;
+
+      document.getElementById("temperatureValue").textContent =
+        `${temperature.value}°C`;
+
+      const defaultTemp = conditionTemperatureDefaults[condition.value];
+      const basisText = Number(temperature.value) === defaultTemp
+        ? `Auto-set for ${condition.options[condition.selectedIndex].text}`
+        : `Manually adjusted from ${defaultTemp}°C default`;
+
+      const temperatureBasis = document.getElementById("temperatureBasis");
+      if (temperatureBasis) {
+        temperatureBasis.textContent = basisText;
+      }
+
+      document.getElementById("conditionComment").innerHTML =
+        conditionComments[condition.value];
+
+      updateInventoryAndReleaseTables();
+    }
+
+    function setTemperatureFromCondition() {
+      temperature.value = conditionTemperatureDefaults[condition.value];
+      updateValues();
+    }
+
+    condition.addEventListener("change", setTemperatureFromCondition);
+    loading.addEventListener("input", updateValues);
+    enrichment.addEventListener("input", updateValues);
+    burnup.addEventListener("input", updateValues);
+    time.addEventListener("input", updateValues);
+    temperature.addEventListener("input", updateValues);
+    buildingDesign.addEventListener("change", updateValues);
+
+    setTemperatureFromCondition();
+  </script>
+
+</body>
+
+</html>
